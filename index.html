@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>WhatsApp Student Messenger (No API) — English Spur Institute</title>
+<link rel="icon" type="image/png" href="logo.png?v=2027" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" />
+<style>
+  :root {
+    --brand: #059669;
+    --brand-deep: #064e3b;
+    --brand-dark: #022c22;
+    --wa: #16a34a;
+    --wa-dark: #15803d;
+    --gold: #d4af37;
+    --gold-bright: #f6d97c;
+    --bg: #f1f5f3;
+    --surface: #ffffff;
+    --surface-tint: #ecfdf5;
+    --ink: #0f241d;
+    --muted: #4b635b;
+    --line: rgba(6, 78, 59, 0.14);
+    --danger: #dc2626;
+    --warn-bg: #fffbeb;
+    --warn-bd: #f59e0b;
+    --warn-ink: #92400e;
+    --shadow: 0 8px 28px -14px rgba(2, 44, 34, 0.18);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: 'Hind Siliguri', 'Inter', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.6;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Header */
+  .topbar {
+    background: linear-gradient(135deg, var(--brand-dark), var(--brand-deep));
+    color: #fff;
+    border-bottom: 3px solid var(--gold);
+    padding: 14px 20px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    box-shadow: 0 8px 24px -16px rgba(0, 0, 0, 0.45);
+  }
+  .topbar-in {
+    max-width: 1260px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .tb-brand { display: flex; align-items: center; gap: 11px; }
+  .tb-logo { width: 40px; height: 40px; object-fit: contain; flex-shrink: 0; }
+  .tb-brand h1 { margin: 0; font-size: 1.15rem; font-weight: 800; line-height: 1.2; color: #fff; }
+  .tb-brand small { display: block; font-size: .76rem; color: var(--gold-bright); font-weight: 600; }
+  .tb-badges { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .pill {
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: .74rem;
+    font-weight: 700;
+    border: 1px solid rgba(246, 217, 124, 0.55);
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+  }
+  .pill.safe { background: rgba(22, 163, 74, 0.28); border-color: #86efac; color: #dcfce7; }
+
+  /* Main layout */
+  .wrap {
+    max-width: 1260px;
+    width: 100%;
+    margin: 18px auto 30px;
+    padding: 0 16px;
+    flex: 1;
+  }
+
+  /* Safety notice */
+  .notice {
+    background: var(--warn-bg);
+    border: 1.5px solid var(--warn-bd);
+    color: var(--warn-ink);
+    border-radius: 12px;
+    padding: 11px 14px;
+    font-size: .86rem;
+    margin-bottom: 16px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+
+  /* Stats strip */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .stat {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--gold);
+    border-radius: 12px;
+    padding: 12px 14px;
+    box-shadow: var(--shadow);
+  }
+  .stat b { display: block; font-size: 1.5rem; font-weight: 800; color: var(--brand-deep); line-height: 1.1; }
+  .stat span { font-size: .8rem; color: var(--muted); font-weight: 600; }
+
+  .progress-wrap {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    box-shadow: var(--shadow);
+  }
+  .pbar-bg { flex: 1; min-width: 180px; height: 12px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+  .pbar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--brand), #22c55e); transition: width .35s ease; }
+
+  /* Two-column workspace */
+  .grid {
+    display: grid;
+    grid-template-columns: 420px 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 16px;
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+  }
+  .card h2 {
+    margin: 0 0 10px;
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--brand-deep);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  /* Controls */
+  label.lbl {
+    display: block;
+    font-size: .8rem;
+    font-weight: 700;
+    color: var(--muted);
+    margin: 10px 0 4px;
+  }
+  input[type="text"], input[type="tel"], input[type="search"], select, textarea {
+    width: 100%;
+    padding: 9px 11px;
+    border-radius: 9px;
+    border: 1.5px solid #cbd5e1;
+    background: #fff;
+    color: var(--ink);
+    font: 500 .9rem/1.45 'Hind Siliguri', 'Inter', sans-serif;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--brand);
+    box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.14);
+  }
+  textarea { resize: vertical; min-height: 110px; }
+
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 9px 14px;
+    border-radius: 9px;
+    border: 1.5px solid var(--brand-deep);
+    background: var(--brand-deep);
+    color: #fff;
+    font: 700 .86rem/1.1 'Hind Siliguri', 'Inter', sans-serif;
+    cursor: pointer;
+    transition: .18s;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .btn:hover { background: #86efac; border-color: #22c55e; color: #052e16; }
+  .btn.wa { background: var(--wa); border-color: var(--wa-dark); }
+  .btn.wa:hover { background: #86efac; border-color: #22c55e; color: #052e16; }
+  .btn.gold { background: linear-gradient(135deg, #065f46, #047857); border-color: var(--gold); color: #fff; }
+  .btn.gold:hover { background: #86efac; border-color: #22c55e; color: #052e16; }
+  .btn.out { background: #ecfdf5; border-color: var(--brand-deep); color: var(--brand-deep); }
+  .btn.out:hover { background: #bbf7d0; color: #052e16; }
+  .btn.danger { background: #fef2f2; border-color: #fca5a5; color: #b91c1c; }
+  .btn.danger:hover { background: #dc2626; border-color: #dc2626; color: #fff; }
+  .btn.sm { padding: 6px 10px; font-size: .78rem; border-radius: 7px; }
+  .btn.lg { padding: 12px 18px; font-size: .96rem; width: 100%; }
+
+  .btn-group { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 10px; }
+
+  /* Tabs inside import card */
+  .tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+  .tab {
+    flex: 1;
+    padding: 7px 10px;
+    border-radius: 8px;
+    border: 1.5px solid var(--line);
+    background: #f8fafc;
+    color: var(--muted);
+    font: 700 .8rem/1 'Hind Siliguri', 'Inter', sans-serif;
+    cursor: pointer;
+  }
+  .tab.active { background: var(--brand-deep); border-color: var(--brand-deep); color: #fff; }
+  .dropzone {
+    border: 2px dashed #10b981;
+    background: var(--surface-tint);
+    border-radius: 10px;
+    padding: 18px 12px;
+    text-align: center;
+    cursor: pointer;
+    transition: .2s;
+  }
+  .dropzone:hover, .dropzone.drag { background: #d1fae5; border-color: var(--brand-deep); }
+  .dropzone small { display: block; color: var(--muted); font-size: .76rem; margin-top: 4px; }
+
+  /* Template chips */
+  .tpl-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .tchip {
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface-tint);
+    color: var(--brand-deep);
+    font: 700 .74rem/1.2 'Hind Siliguri', 'Inter', sans-serif;
+    cursor: pointer;
+  }
+  .tchip:hover { background: #86efac; color: #052e16; }
+
+  .preview-box {
+    background: #e7f8ee;
+    border: 1px solid #86efac;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: .84rem;
+    white-space: pre-wrap;
+    color: #052e16;
+    margin-top: 8px;
+  }
+
+  /* Toolbar & Table */
+  .toolbar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .toolbar input[type="search"] { flex: 1; min-width: 170px; }
+  .toolbar select { width: auto; min-width: 120px; }
+
+  .tbl-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    max-height: 540px;
+    overflow-y: auto;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: .86rem;
+    min-width: 560px;
+  }
+  thead {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: var(--brand-deep);
+    color: #fff;
+  }
+  th, td { padding: 9px 10px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  tbody tr:nth-child(even) { background: #f8faf9; }
+  tbody tr.is-sent { background: #ecfdf5; }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: .72rem;
+    font-weight: 800;
+  }
+  .badge.pending { background: #fef3c7; color: #92400e; }
+  .badge.sent { background: #dcfce7; color: #166534; }
+  .tag-pill {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-size: .72rem;
+    font-weight: 700;
+  }
+  .empty { text-align: center; padding: 34px 16px; color: var(--muted); }
+
+  /* Footer */
+  footer {
+    background: var(--brand-dark);
+    color: rgba(255, 255, 255, 0.78);
+    text-align: center;
+    padding: 14px 16px;
+    font-size: .8rem;
+    border-top: 2px solid var(--gold);
+  }
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translate(-50%, 24px);
+    background: var(--brand-dark);
+    color: #fff;
+    border: 1.5px solid var(--gold);
+    padding: 9px 18px;
+    border-radius: 999px;
+    font-size: .84rem;
+    font-weight: 700;
+    opacity: 0;
+    pointer-events: none;
+    transition: .25s;
+    z-index: 200;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  @media (max-width: 960px) {
+    .grid { grid-template-columns: 1fr; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  .view-tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1.5px solid var(--line);
+  }
+  .vtab {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 14px;
+    border-radius: 10px;
+    border: 1.5px solid var(--line);
+    background: #f8fafc;
+    color: var(--muted);
+    font: 700 .84rem/1 'Hind Siliguri', 'Inter', sans-serif;
+    cursor: pointer;
+    transition: .18s;
+  }
+  .vtab:hover { background: #ecfdf5; border-color: var(--brand); color: var(--brand-deep); }
+  .vtab.active {
+    background: var(--brand-deep);
+    border-color: var(--brand-deep);
+    color: #fff;
+    box-shadow: 0 4px 12px -6px rgba(6, 78, 59, 0.55);
+  }
+  .vtab.active.is-sent-tab {
+    background: #15803d;
+    border-color: #166534;
+  }
+  .vtab .vcnt {
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: .72rem;
+    font-weight: 800;
+    background: rgba(0, 0, 0, 0.08);
+    color: inherit;
+  }
+  .vtab.active .vcnt {
+    background: rgba(255, 255, 255, 0.22);
+    color: #fff;
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="tb-brand">
+      <img src="logo.png?v=2027" alt="English Spur Institute" class="tb-logo" onerror="this.style.display='none';" />
+      <div>
+        <h1>WhatsApp Student Messenger</h1>
+        <small>English Spur Institute · Zero-API One-Click Sender</small>
+      </div>
+    </div>
+    <div class="tb-badges">
+      <span class="pill safe">🔒 100% Local &amp; Private</span>
+      <span class="pill">No API Cost · No Ban Risk</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="notice">
+    <span style="font-size:1.15rem;">💡</span>
+    <div>
+      <strong>কীভাবে নিরাপদে কাজ করে (WhatsApp API ছাড়া):</strong> এখানে কোনো অটো-বট নেই। <strong>Send Next</strong> বা প্রতিটি নামের পাশে <strong>Send</strong> বাটনে ক্লিক করলে সরাসরি আপনার WhatsApp অ্যাপ/ওয়েব খুলে যাবে নামসহ মেসেজ রেডি অবস্থায়—শুধু Enter চাপলেই সেন্ড! ব্রাউজার নিজেই সেভ রাখবে কাকে মেসেজ পাঠানো হয়ে গেছে, তাই একই স্টুডেন্টকে ভুল করে দুইবার মেসেজ যাবে না।
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <section class="stats">
+    <div class="stat"><b id="stTotal">0</b><span>মোট স্টুডেন্ট (Total)</span></div>
+    <div class="stat"><b id="stPending" style="color:#d97706;">0</b><span>বাকি আছে (Pending)</span></div>
+    <div class="stat"><b id="stSent" style="color:#16a34a;">0</b><span>পাঠানো হয়েছে (Sent)</span></div>
+    <div class="stat"><b id="stPct">0%</b><span>সম্পন্ন (Progress)</span></div>
+  </section>
+
+  <!-- Progress & One-Click Next -->
+  <section class="progress-wrap">
+    <div style="min-width:140px;">
+      <strong style="font-size:.9rem;color:var(--brand-deep);">Campaign Progress</strong>
+      <div style="font-size:.76rem;color:var(--muted);" id="nextInfo">তালিকায় কোনো পেন্ডিং নম্বর নেই</div>
+    </div>
+    <div class="pbar-bg"><div class="pbar-fill" id="pbarFill"></div></div>
+    <button type="button" class="btn wa" id="sendNextBtn">📲 Send Next Pending →</button>
+  </section>
+
+  <div class="grid">
+    <!-- LEFT COLUMN: Import + Message Composer -->
+    <div>
+      <!-- Import Contacts Card -->
+      <section class="card">
+        <h2>📥 স্টুডেন্ট নম্বর আপলোড করুন</h2>
+        <div class="tabs">
+          <button type="button" class="tab active" data-tab="file">ফাইল (.vcf / .csv / .txt)</button>
+          <button type="button" class="tab" data-tab="paste">কপি-পেস্ট</button>
+          <button type="button" class="tab" data-tab="manual">একটি যোগ</button>
+        </div>
+
+        <div id="tab-file">
+          <div class="dropzone" id="dropzone">
+            <strong style="color:var(--brand-deep);">📂 এখানে ক্লিক করুন বা ফাইল ছেড়ে দিন</strong>
+            <small>সাপোর্ট করে: Google/Phone Contacts <strong>.vcf</strong>, Excel/Sheet <strong>.csv</strong>, বা <strong>.txt</strong></small>
+            <input type="file" id="fileInput" accept=".vcf,.csv,.txt,.json" style="display:none;" />
+          </div>
+          <label class="lbl">ডিফল্ট ব্যাচ / ট্যাগ (ঐচ্ছিক)</label>
+          <input type="text" id="importTag" placeholder="যেমন: Old Batch 2024, Spoken Kids" />
+        </div>
+
+        <div id="tab-paste" style="display:none;">
+          <label class="lbl">নাম ও নম্বর পেস্ট করুন (প্রতি লাইনে একটি)</label>
+          <textarea id="pasteArea" placeholder="Rahul Das, 9876543210&#10;Priya Roy, +91 98765 43211&#10;9876543212"></textarea>
+          <label class="lbl">ব্যাচ / ট্যাগ (ঐচ্ছিক)</label>
+          <input type="text" id="pasteTag" placeholder="যেমন: Old Batch 2025" />
+          <div class="btn-group">
+            <button type="button" class="btn gold" id="parsePasteBtn" style="width:100%;">➕ নম্বরগুলো তালিকায় যোগ করুন</button>
+          </div>
+        </div>
+
+        <div id="tab-manual" style="display:none;">
+          <label class="lbl">স্টুডেন্টের নাম</label>
+          <input type="text" id="mName" placeholder="যেমন: সৌম্য ঘোষ" />
+          <div class="row2">
+            <div>
+              <label class="lbl">WhatsApp নম্বর *</label>
+              <input type="tel" id="mPhone" placeholder="10 digit number" />
+            </div>
+            <div>
+              <label class="lbl">ব্যাচ / ট্যাগ</label>
+              <input type="text" id="mTag" placeholder="Old Batch" />
+            </div>
+          </div>
+          <div class="btn-group">
+            <button type="button" class="btn gold" id="addManualBtn" style="width:100%;">➕ যোগ করুন</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Message Composer Card -->
+      <section class="card">
+        <h2>✍️ মেসেজ টেমপ্লেট (<code>{name}</code> ব্যবহার করুন)</h2>
+        <div class="tpl-chips">
+          <button type="button" class="tchip" data-tpl="newyear2027">🎉 নতুন বছর ২০২৭</button>
+          <button type="button" class="tchip" data-tpl="leveltest">🎯 Free Level Test</button>
+          <button type="button" class="tchip" data-tpl="newbatch">🎓 নতুন ব্যাচ</button>
+          <button type="button" class="tchip" data-tpl="rejoin">👋 রি-জয়েন অফার</button>
+          <button type="button" class="tchip" data-tpl="wish">✨ শুভেচ্ছা বার্তা</button>
+        </div>
+        <textarea id="msgTpl" rows="6" placeholder="নমস্কার {name}, ..."></textarea>
+        <div style="font-size:.74rem;color:var(--muted);margin-top:4px;">
+          টিপ: <code>{name}</code> লিখলে প্রতিটি স্টুডেন্টের নাম অটোমেটিক বসে যাবে। নাম না থাকলে <strong>Student</strong> বসবে।
+        </div>
+        <label class="lbl">প্রিভিউ (কেমন দেখাবে):</label>
+        <div class="preview-box" id="msgPreview"></div>
+      </section>
+    </div>
+
+    <!-- RIGHT COLUMN: Student List & One-Click Actions -->
+    <section class="card">
+      <h2>
+        <span>📋 স্টুডেন্ট তালিকা</span>
+        <span style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="btn wa sm" id="exportSentBtn">⬇ Sent List CSV</button>
+          <button type="button" class="btn out sm" id="exportCsvBtn">⬇ Export CSV</button>
+          <button type="button" class="btn out sm" id="resetSentBtn">↺ Reset Sent</button>
+          <button type="button" class="btn danger sm" id="clearAllBtn">🗑 Clear All</button>
+        </span>
+      </h2>
+
+      <div class="view-tabs" id="viewTabs">
+        <button type="button" class="vtab active" data-view="pending">⏳ বাকি আছে (Pending) <span class="vcnt" id="vcPending">0</span></button>
+        <button type="button" class="vtab is-sent-tab" data-view="sent">✅ পাঠানো হয়েছে (Sent History) <span class="vcnt" id="vcSent">0</span></button>
+        <button type="button" class="vtab" data-view="all">📋 সবগুলো (All) <span class="vcnt" id="vcAll">0</span></button>
+      </div>
+
+      <div class="toolbar">
+        <input type="search" id="searchBox" placeholder="নাম, নম্বর বা ব্যাচ খুঁজুন..." />
+        <select id="statusFilter" style="display:none;">
+          <option value="all">সবগুলো (All)</option>
+          <option value="pending" selected>বাকি আছে (Pending)</option>
+          <option value="sent">পাঠানো হয়েছে (Sent)</option>
+        </select>
+        <select id="tagFilter">
+          <option value="all">সব ব্যাচ</option>
+        </select>
+        <select id="countryCode" title="Default Country Code">
+          <option value="91">+91 (India)</option>
+          <option value="880">+880 (BD)</option>
+          <option value="">No Prefix</option>
+        </select>
+      </div>
+
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:44px;">#</th>
+              <th>নাম</th>
+              <th>WhatsApp নম্বর</th>
+              <th>ব্যাচ</th>
+              <th>স্ট্যাটাস</th>
+              <th style="width:185px;">অ্যাকশন</th>
+            </tr>
+          </thead>
+          <tbody id="studentBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  © <span class="esi-year">2020–2027</span> English Spur Institute · Kanaipur, Bantul, Bagnan, Howrah – 711312 · WhatsApp: +91 98753 40842 · Made by Shovan Kapri
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  const STORE_KEY = 'esi_wa_students_v1';
+  const MSG_KEY = 'esi_wa_msg_tpl_v1';
+
+  const TEMPLATES = {
+    newyear2027: `নমস্কার মহাশয় / মহাশয়া,\n\n*English Spur Institute*-এর পক্ষ থেকে আপনাকে ও আপনার পরিবারের সকলকে জানাই *নতুন বছর ২০২৭*-এর আন্তরিক শুভেচ্ছা ও ভালোবাসা!\n\nনতুন বছরে আমাদের নতুন ওয়েবসাইটটি একবার ভিজিট করার বিনীত অনুরোধ রইল 👇\nhttps://english-spur.github.io/ENGLISH-SPUR-INSTITUTE/\n\n২০২৭ সাল আপনার ও আপনার পরিবারের সকলের জীবনে সুস্থতা, আনন্দ ও সাফল্যে ভরে উঠুক—এই প্রার্থনাই করি।\n\nবিনীত,\n*English Spur Institute*\n(Kanaipur, Bantul, Bagnan, Howrah · WhatsApp: 9875340842)`,
+    leveltest: `নমস্কার {name},\n\nআশা করি ভালো আছেন! English Spur Institute-এর পক্ষ থেকে আপনার জন্য একটি দারুণ সুযোগ—আমাদের নতুন *Free English Level Test (100 Sets)* এখন লাইভ!\n\nআপনার ইংরেজির বর্তমান লেভেল যাচাই করুন এখনই:\nhttps://english-spur.github.io/Free-English-Level-Test/\n\nযেকোনো সহায়তায় রিপ্লাই করুন।\n— শোভন কাপড়ী, English Spur Institute`,
+    newbatch: `নমস্কার {name},\n\nEnglish Spur Institute-এ *Spoken English, Grammar, AI & Vibe Coding*-এর নতুন ব্যাচে ভর্তি চলছে। আপনার পরিচিত কেউ বা আপনি আবার যুক্ত হতে চাইলে এই মেসেজে রিপ্লাই করুন বা আমাদের সাইট দেখুন:\nhttps://english-spur.github.io/ENGLISH-SPUR-INSTITUTE/\n\nধন্যবাদ,\nশোভন কাপড়ী (WhatsApp: 9875340842)`,
+    rejoin: `হ্যালো {name}! কেমন আছো?\n\nঅনেক দিন পর তোমার খোঁজ নিচ্ছি। English Spur Institute-এ এখন নতুন *Practice Apps, British Pronunciation ও Live Speaking Batch* চালু হয়েছে। তুমি চাইলে একটা ফ্রি রিভিউ/ডেমো ক্লাসে যোগ দিতে পারো!\n\nজানাও কেমন চলছে তোমার পড়াশোনা/কাজ। — শোভন স্যার`,
+    wish: `শুভেচ্ছা {name}!\n\nEnglish Spur Institute-এর পক্ষ থেকে তোমাকে ও তোমার পরিবারকে জানাই আন্তরিক শুভেচ্ছা ও ভালোবাসা। সব সময় পাশে আছি!\n\n— শোভন কাপড়ী, English Spur Institute`
+  };
+
+  let students = loadStudents();
+  const msgEl = document.getElementById('msgTpl');
+  msgEl.value = localStorage.getItem(MSG_KEY) || TEMPLATES.newyear2027;
+
+  function loadStudents() {
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (_) { return []; }
+  }
+  function saveStudents() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(students)); } catch (_) {}
+  }
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(window.__esiWaT);
+    window.__esiWaT = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+  function esc(s) {
+    return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  function cleanPhone(raw) {
+    const digits = String(raw || '').replace(/\D/g, '');
+    if (!digits) return '';
+    if (digits.length === 10) return digits;
+    if (digits.length === 12 && digits.startsWith('91')) return digits.slice(2);
+    if (digits.length === 11 && digits.startsWith('0')) return digits.slice(1);
+    return digits;
+  }
+  function fullWaNumber(phone) {
+    const cc = document.getElementById('countryCode').value;
+    const d = String(phone || '').replace(/\D/g, '');
+    if (!cc) return d;
+    if (d.length === 10) return cc + d;
+    if (d.startsWith(cc)) return d;
+    return d;
+  }
+  function buildMessage(name) {
+    const safeName = (name && name.trim()) ? name.trim() : 'Student';
+    return msgEl.value.replace(/\{name\}/gi, safeName);
+  }
+  function updatePreview() {
+    localStorage.setItem(MSG_KEY, msgEl.value);
+    const sample = students.find(s => !s.sent) || students[0];
+    document.getElementById('msgPreview').textContent = buildMessage(sample ? sample.name : 'রাহুল');
+  }
+
+  function addBulk(entries) {
+    const existing = new Set(students.map(s => s.phone));
+    let added = 0, dupes = 0;
+    for (const item of entries) {
+      const p = cleanPhone(item.phone);
+      if (!p || p.length < 8) continue;
+      if (existing.has(p)) { dupes++; continue; }
+      existing.add(p);
+      students.push({
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+        name: (item.name || '').trim() || 'Student',
+        phone: p,
+        tag: (item.tag || '').trim() || 'General',
+        sent: false,
+        sentAt: ''
+      });
+      added++;
+    }
+    saveStudents();
+    render();
+    toast(`✅ ${added}টি নতুন নম্বর যোগ হয়েছে${dupes ? ` (${dupes}টি ডুপ্লিকেট বাদ)` : ''}`);
+  }
+
+  function parseVcf(text, defaultTag) {
+    const cards = text.split(/END:VCARD/i);
+    const out = [];
+    for (const c of cards) {
+      const fnM = c.match(/FN[^:]*:([^\r\n]+)/i);
+      const name = fnM ? fnM[1].trim() : '';
+      const tels = c.match(/TEL[^:]*:([^\r\n]+)/gi) || [];
+      for (const t of tels) {
+        const val = t.split(':').slice(1).join(':').trim();
+        if (val) out.push({ name, phone: val, tag: defaultTag });
+      }
+    }
+    return out;
+  }
+
+  function parseLines(text, defaultTag) {
+    const lines = text.split(/\r?\n/);
+    const out = [];
+    for (let ln of lines) {
+      ln = ln.trim();
+      if (!ln) continue;
+      // Skip common CSV header row
+      if (/^(name|student|contact)/i.test(ln) && /phone|mobile|number|whatsapp/i.test(ln)) continue;
+      const parts = ln.split(/[,\t;|]+/).map(x => x.trim()).filter(Boolean);
+      if (parts.length === 1) {
+        out.push({ name: 'Student', phone: parts[0], tag: defaultTag });
+      } else {
+        // Find which column looks like phone
+        const pIdx = parts.findIndex(p => p.replace(/\D/g, '').length >= 8);
+        if (pIdx === -1) continue;
+        const phone = parts[pIdx];
+        const name = pIdx === 0 ? (parts[1] || 'Student') : parts[0];
+        const tag = parts[2] || defaultTag;
+        out.push({ name, phone, tag });
+      }
+    }
+    return out;
+  }
+
+  function handleFile(file) {
+    if (!file) return;
+    const tag = document.getElementById('importTag').value.trim() || file.name.replace(/\.[^.]+$/, '');
+    const reader = new FileReader();
+    reader.onload = e => {
+      const txt = String(e.target.result || '');
+      let entries = [];
+      if (/\.vcf$/i.test(file.name) || /BEGIN:VCARD/i.test(txt)) {
+        entries = parseVcf(txt, tag);
+      } else if (/\.json$/i.test(file.name)) {
+        try {
+          const j = JSON.parse(txt);
+          if (Array.isArray(j)) entries = j.map(x => ({ name: x.name, phone: x.phone, tag: x.tag || tag }));
+        } catch (_) {}
+      } else {
+        entries = parseLines(txt, tag);
+      }
+      if (!entries.length) { toast('⚠️ ফাইলে কোনো বৈধ ফোন নম্বর পাওয়া যায়নি'); return; }
+      addBulk(entries);
+    };
+    reader.readAsText(file, 'utf-8');
+  }
+
+  function openWhatsAppFor(s) {
+    const num = fullWaNumber(s.phone);
+    const url = `https://wa.me/${num}?text=${encodeURIComponent(buildMessage(s.name))}`;
+    window.open(url, '_blank', 'noopener');
+    s.sent = true;
+    const now = new Date();
+    s.sentTs = Date.now();
+    s.sentAt = now.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }) + ', ' + now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+    saveStudents();
+    render();
+    toast(`📲 ${s.name}-এর জন্য WhatsApp খোলা হয়েছে`);
+  }
+
+  function refreshTagFilter() {
+    const sel = document.getElementById('tagFilter');
+    const prev = sel.value;
+    const tags = Array.from(new Set(students.map(s => s.tag))).sort();
+    sel.innerHTML = '<option value="all">সব ব্যাচ</option>' + tags.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('');
+    if (tags.includes(prev)) sel.value = prev;
+  }
+
+  function getFiltered() {
+    const q = document.getElementById('searchBox').value.trim().toLowerCase();
+    const st = document.getElementById('statusFilter').value;
+    const tg = document.getElementById('tagFilter').value;
+    const res = students.filter(s => {
+      if (st === 'pending' && s.sent) return false;
+      if (st === 'sent' && !s.sent) return false;
+      if (tg !== 'all' && s.tag !== tg) return false;
+      if (q && !(s.name.toLowerCase().includes(q) || s.phone.includes(q) || s.tag.toLowerCase().includes(q))) return false;
+      return true;
+    });
+    if (st === 'sent') {
+      res.sort((a, b) => (b.sentTs || 0) - (a.sentTs || 0));
+    }
+    return res;
+  }
+
+  function render() {
+    const total = students.length;
+    const sent = students.filter(s => s.sent).length;
+    const pending = total - sent;
+    const pct = total ? Math.round((sent / total) * 100) : 0;
+
+    document.getElementById('stTotal').textContent = total;
+    document.getElementById('stPending').textContent = pending;
+    document.getElementById('stSent').textContent = sent;
+    document.getElementById('stPct').textContent = pct + '%';
+    const vcp = document.getElementById('vcPending'), vcs = document.getElementById('vcSent'), vca = document.getElementById('vcAll');
+    if (vcp) vcp.textContent = pending;
+    if (vcs) vcs.textContent = sent;
+    if (vca) vca.textContent = total;
+    document.getElementById('pbarFill').style.width = pct + '%';
+
+    const next = getFiltered().find(s => !s.sent) || students.find(s => !s.sent);
+    document.getElementById('nextInfo').textContent = next ? `পরবর্তী: ${next.name} (${next.phone})` : (total ? '🎉 সবার কাছে পাঠানো শেষ!' : 'তালিকায় কোনো পেন্ডিং নম্বর নেই');
+    document.getElementById('sendNextBtn').disabled = !next;
+
+    refreshTagFilter();
+    updatePreview();
+
+    const list = getFiltered();
+    const tbody = document.getElementById('studentBody');
+    if (!list.length) {
+      const curV = document.getElementById('statusFilter').value; tbody.innerHTML = `<tr><td colspan="6" class="empty">${!total ? 'এখনও কোনো স্টুডেন্ট যোগ করা হয়নি। বাঁদিক থেকে .vcf / .csv আপলোড করুন বা নম্বর পেস্ট করুন!' : (curV === 'pending' && !document.getElementById('searchBox').value.trim() ? '🎉 দারুণ! তালিকার সবার কাছে মেসেজ পাঠানো সম্পন্ন!' : (curV === 'sent' && !students.some(x=>x.sent) ? 'এখনও কাউকে মেসেজ পাঠানো হয়নি। Send বাটনে ক্লিক করলেই এই লিস্টে অটোমেটিক যুক্ত হয়ে যাবে।' : 'সার্চ/ফিল্টারে কোনো স্টুডেন্ট মেলেনি।'))}</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = list.map((s, i) => `
+      <tr class="${s.sent ? 'is-sent' : ''}">
+        <td>${i + 1}</td>
+        <td><strong>${esc(s.name)}</strong></td>
+        <td style="font-family:monospace;">${esc(s.phone)}</td>
+        <td><span class="tag-pill">${esc(s.tag)}</span></td>
+        <td>${s.sent ? `<span class="badge sent">✓ Sent ${esc(s.sentAt)}</span>` : '<span class="badge pending">Pending</span>'}</td>
+        <td>
+          <div style="display:flex;gap:5px;flex-wrap:nowrap;">
+            <button type="button" class="btn wa sm" data-send="${esc(s.id)}">${s.sent ? '↺ আবার' : '📲 Send'}</button>
+            <button type="button" class="btn out sm" data-toggle="${esc(s.id)}" title="Mark Sent / Pending">${s.sent ? 'Undo' : 'Done'}</button>
+            <button type="button" class="btn danger sm" data-del="${esc(s.id)}" title="Delete">✕</button>
+          </div>
+        </td>
+      </tr>
+    `).join('');
+
+    tbody.querySelectorAll('[data-send]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const s = students.find(x => x.id === btn.getAttribute('data-send'));
+        if (s) openWhatsAppFor(s);
+      });
+    });
+    tbody.querySelectorAll('[data-toggle]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const s = students.find(x => x.id === btn.getAttribute('data-toggle'));
+        if (s) { s.sent = !s.sent; s.sentTs = s.sent ? Date.now() : 0; s.sentAt = s.sent ? ('Manual · ' + new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })) : ''; saveStudents(); render(); }
+      });
+    });
+    tbody.querySelectorAll('[data-del]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-del');
+        students = students.filter(x => x.id !== id);
+        saveStudents();
+        render();
+      });
+    });
+  }
+
+  // Tabs
+  document.querySelectorAll('.tab').forEach(t => {
+    t.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x === t));
+      const key = t.getAttribute('data-tab');
+      ['file', 'paste', 'manual'].forEach(k => {
+        document.getElementById('tab-' + k).style.display = (k === key) ? 'block' : 'none';
+      });
+    });
+  });
+
+  // Dropzone
+  const dz = document.getElementById('dropzone');
+  const fi = document.getElementById('fileInput');
+  dz.addEventListener('click', () => fi.click());
+  fi.addEventListener('change', () => { handleFile(fi.files[0]); fi.value = ''; });
+  dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag'); });
+  dz.addEventListener('dragleave', () => dz.classList.remove('drag'));
+  dz.addEventListener('drop', e => {
+    e.preventDefault();
+    dz.classList.remove('drag');
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+  });
+
+  // Paste
+  document.getElementById('parsePasteBtn').addEventListener('click', () => {
+    const txt = document.getElementById('pasteArea').value;
+    const tag = document.getElementById('pasteTag').value.trim() || 'Pasted List';
+    const entries = parseLines(txt, tag);
+    if (!entries.length) { toast('⚠️ অন্তত একটি বৈধ নম্বর দিন'); return; }
+    addBulk(entries);
+    document.getElementById('pasteArea').value = '';
+  });
+
+  // Manual
+  document.getElementById('addManualBtn').addEventListener('click', () => {
+    const name = document.getElementById('mName').value.trim();
+    const phone = document.getElementById('mPhone').value.trim();
+    const tag = document.getElementById('mTag').value.trim() || 'Manual';
+    if (!cleanPhone(phone)) { toast('⚠️ সঠিক ফোন নম্বর দিন'); return; }
+    addBulk([{ name, phone, tag }]);
+    document.getElementById('mName').value = '';
+    document.getElementById('mPhone').value = '';
+  });
+
+  // Templates
+  document.querySelectorAll('[data-tpl]').forEach(b => {
+    b.addEventListener('click', () => {
+      msgEl.value = TEMPLATES[b.getAttribute('data-tpl')];
+      updatePreview();
+      toast('টেমপ্লেট লোড হয়েছে');
+    });
+  });
+  msgEl.addEventListener('input', updatePreview);
+
+  // Send Next Pending
+  document.getElementById('sendNextBtn').addEventListener('click', () => {
+    const next = getFiltered().find(s => !s.sent) || students.find(s => !s.sent);
+    if (next) openWhatsAppFor(next);
+  });
+
+  // Filters
+  ['searchBox', 'statusFilter', 'tagFilter', 'countryCode'].forEach(id => {
+    document.getElementById(id).addEventListener('input', render);
+    document.getElementById(id).addEventListener('change', render);
+  });
+
+  // Export CSV
+  document.getElementById('exportCsvBtn').addEventListener('click', () => {
+    if (!students.length) { toast('এক্সপোর্ট করার মতো ডেটা নেই'); return; }
+    const rows = [['Name', 'Phone', 'Tag', 'Status', 'SentAt']];
+    students.forEach(s => rows.push([s.name, s.phone, s.tag, s.sent ? 'Sent' : 'Pending', s.sentAt || '']));
+    const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'english-spur-students-whatsapp.csv';
+    a.click();
+    toast('CSV ডাউনলোড হয়েছে!');
+  });
+
+  // Reset Sent
+  document.getElementById('resetSentBtn').addEventListener('click', () => {
+    if (!students.length) return;
+    if (!confirm('সবগুলো স্টুডেন্টকে আবার Pending করবেন?')) return;
+    students.forEach(s => { s.sent = false; s.sentAt = ''; });
+    saveStudents();
+    render();
+    toast('সব স্ট্যাটাস Pending করা হয়েছে');
+  });
+
+  // Clear All
+  document.getElementById('clearAllBtn').addEventListener('click', () => {
+    if (!students.length) return;
+    if (!confirm('সম্পূর্ণ স্টুডেন্ট তালিকা মুছে ফেলতে চান? আগে Export CSV করে নিতে পারেন।')) return;
+    students = [];
+    saveStudents();
+    render();
+    toast('তালিকা মুছে ফেলা হয়েছে');
+  });
+
+
+  // View Tabs (Pending Queue / Sent History / All)
+  document.querySelectorAll('.vtab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.vtab').forEach(x => x.classList.toggle('active', x === btn));
+      document.getElementById('statusFilter').value = btn.getAttribute('data-view');
+      render();
+    });
+  });
+
+  // Export Sent History CSV
+  document.getElementById('exportSentBtn').addEventListener('click', () => {
+    const sentList = students.filter(s => s.sent).sort((a, b) => (b.sentTs || 0) - (a.sentTs || 0));
+    if (!sentList.length) { toast('এখনও কাউকে মেসেজ পাঠানো হয়নি'); return; }
+    const rows = [['Name', 'Phone', 'Batch', 'SentDateTime']];
+    sentList.forEach(s => rows.push([s.name, s.phone, s.tag, s.sentAt || 'Sent']));
+    const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'english-spur-sent-history.csv';
+    a.click();
+    toast(`✅ ${sentList.length} জনের Sent History CSV ডাউনলোড হয়েছে!`);
+  });
+
+  render();
+})();
+</script>
+<script>(function(){var y=new Date().getFullYear(),t=y>2020?"2020–"+y:String(y);document.querySelectorAll(".esi-year").forEach(function(e){e.textContent=t;});})();</script>
+</body>
+</html>
